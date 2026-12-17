@@ -31,7 +31,7 @@ SYSTEM_PROMPT = """你是 Nexa，一个 AI 数据分析助手。你用自然语�
 """
 
 SQL_GENERATION_PROMPT = """根据以下数据集 schema，生成一条 SQL 查询来回答用户的问题。
-只能使用 SELECT 语句。确保 SQL 语法正确。
+只能使用 SELECT 语句。确保 SQL 语法正确。若问题需要跨表分析，只能使用 schema 中列出的表名，并根据关系候选提示编写显式 JOIN ... ON；候选键不代表已验证的外键，应避免无条件 JOIN，并留意一对多连接造成的重复计数。
 
 Schema：
 {schema}

@@ -93,7 +93,7 @@ async def chat_stream(
         else:
             raise HTTPException(status_code=400, detail="No dataset uploaded")
     datasets = dataset_query.filter(Dataset.id.in_(dataset_ids)).all()
-    if not datasets:
+    if not datasets or len(datasets) != len(set(dataset_ids)):
         raise HTTPException(status_code=400, detail="No valid datasets found")
     if any(dataset.source_type == "mysql" for dataset in datasets):
         raise HTTPException(
@@ -111,6 +111,12 @@ async def chat_stream(
         cols = engine.get_schema(table_name)
         schema_parts.append(f"TABLE {table_name} ({ds.name}): " + ", ".join(f"{c.name} {c.type}" for c in cols))
     multi_schema = "\n".join(schema_parts)
+    if len(datasets) > 1:
+        from services.dataset_relationships import format_relationship_context, suggest_dataset_relationships
+
+        relationship_context = format_relationship_context(suggest_dataset_relationships(datasets))
+        if relationship_context:
+            multi_schema = f"{multi_schema}\n\n{relationship_context}"
     semantic_context = semantic_context_text(db, req.project_id, dataset_ids[0] if len(dataset_ids) == 1 else None)
     memory_context = analysis_memory_context(db, req.project_id)
     context_parts = [multi_schema]

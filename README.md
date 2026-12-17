@@ -18,6 +18,7 @@ The project is intentionally scoped around one hard problem:
 - Analysis Graph that visualizes the chain from dataset and semantic layer to findings, hypotheses, SQL evidence, and decision brief.
 - Metric Contract Check that audits semantic metric/dimension definitions against dataset columns, SQL safety policy, missingness, and answerability gates.
 - Analysis memory that injects recent questions and report findings into follow-up analysis, supporting longer-running analysis threads.
+- Relationship-aware multi-dataset analysis that gives the Agent candidate join keys across selected files, while labeling them as unverified and warning about join fanout.
 - Administrator-controlled local LLM settings for DeepSeek, Kimi/Moonshot, and OpenAI-compatible services without returning API keys to the browser.
 - LangGraph agent pipeline with SQL retry separated from system retry, reducing repeated full-pipeline retries and making failures auditable.
 - Production-oriented baseline: pytest, frontend lint/build, GitHub Actions CI, Docker Compose, Alembic migrations, route-level code splitting.
@@ -84,7 +85,7 @@ flowchart LR
 |---|---:|---|
 | Natural language data analysis | Working | LangGraph pipeline: understand, plan, SQL, execute, analyze, visualize, compose |
 | CSV / Excel upload | Working | Preview before upload and DuckDB-backed querying |
-| Multi-dataset schema context | Working | Chat can receive multiple selected datasets |
+| Multi-dataset analysis | Working MVP | Chat can analyze multiple selected file datasets and receives exact-name/type-compatible join-key candidates; relationships are not treated as verified foreign keys |
 | Data quality gate | Working | Fresh row-count, missing-value, duplicate, negative-value, and schema-drift checks |
 | SQL safety policy | Working | AST-based read-only validation, single-statement enforcement, auto-limit, risk flags |
 | Run History | Working | Step timeline plus lineage evidence chain |
